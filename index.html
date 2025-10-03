@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Network Racing Game - AI Self-Learning Cars</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header -->
+        <header class="game-header">
+            <div class="header-content">
+                <h1><i class="fas fa-brain"></i> Neural Network Racing</h1>
+                <p>Self-Learning AI Cars with Genetic Algorithms</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Generation:</span>
+                    <span class="stat-value" id="generation">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best Fitness:</span>
+                    <span class="stat-value" id="bestFitness">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Cars Alive:</span>
+                    <span class="stat-value" id="carsAlive">50</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <div class="game-main">
+            <!-- Game Canvas -->
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+                <div class="canvas-overlay">
+                    <div class="game-controls">
+                        <button id="startBtn" class="control-btn primary">
+                            <i class="fas fa-play"></i> Start Evolution
+                        </button>
+                        <button id="pauseBtn" class="control-btn">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button id="resetBtn" class="control-btn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button id="newTrackBtn" class="control-btn">
+                            <i class="fas fa-road"></i> New Track
+                        </button>
+                    </div>
+                    <div class="speed-control">
+                        <label for="speedSlider">Speed: <span id="speedValue">1x</span></label>
+                        <input type="range" id="speedSlider" min="0.1" max="5" step="0.1" value="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neural Network Visualization -->
+            <div class="nn-visualization">
+                <h3><i class="fas fa-project-diagram"></i> Neural Network</h3>
+                <canvas id="nnCanvas" width="300" height="400"></canvas>
+                <div class="nn-info">
+                    <div class="nn-layer">
+                        <span class="layer-label">Input Layer</span>
+                        <span class="layer-size">5 sensors</span>
+                    </div>
+                    <div class="nn-layer">
+                        <span class="layer-label">Hidden Layer</span>
+                        <span class="layer-size">6 neurons</span>
+                    </div>
+                    <div class="nn-layer">
+                        <span class="layer-label">Output Layer</span>
+                        <span class="layer-size">4 outputs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Dashboard -->
+        <div class="analytics-dashboard">
+            <div class="dashboard-section">
+                <h3><i class="fas fa-chart-line"></i> Performance Analytics</h3>
+                <div class="charts-container">
+                    <div class="chart-item">
+                        <h4>Fitness Evolution</h4>
+                        <canvas id="fitnessChart" width="250" height="150"></canvas>
+                    </div>
+                    <div class="chart-item">
+                        <h4>Population Statistics</h4>
+                        <canvas id="populationChart" width="250" height="150"></canvas>
+                    </div>
+                    <div class="chart-item">
+                        <h4>Best Car Performance</h4>
+                        <div class="performance-metrics">
+                            <div class="metric">
+                                <span class="metric-label">Distance:</span>
+                                <span class="metric-value" id="bestDistance">0m</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Time:</span>
+                                <span class="metric-value" id="bestTime">0s</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Speed:</span>
+                                <span class="metric-value" id="bestSpeed">0 km/h</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Crashes:</span>
+                                <span class="metric-value" id="totalCrashes">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evolution Settings -->
+            <div class="dashboard-section">
+                <h3><i class="fas fa-cogs"></i> Evolution Settings</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="populationSize">Population Size:</label>
+                        <input type="number" id="populationSize" min="10" max="200" value="50">
+                    </div>
+                    <div class="setting-item">
+                        <label for="mutationRate">Mutation Rate:</label>
+                        <input type="range" id="mutationRate" min="0.01" max="0.5" step="0.01" value="0.1">
+                        <span id="mutationValue">0.1</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="elitismRate">Elitism Rate:</label>
+                        <input type="range" id="elitismRate" min="0.05" max="0.3" step="0.01" value="0.1">
+                        <span id="elitismValue">0.1</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="maxGenerations">Max Generations:</label>
+                        <input type="number" id="maxGenerations" min="10" max="1000" value="100">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Track Settings -->
+            <div class="dashboard-section">
+                <h3><i class="fas fa-route"></i> Track Generation</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="trackComplexity">Complexity:</label>
+                        <input type="range" id="trackComplexity" min="1" max="10" value="5">
+                        <span id="complexityValue">5</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="trackLength">Length:</label>
+                        <input type="range" id="trackLength" min="500" max="2000" step="100" value="1000">
+                        <span id="lengthValue">1000m</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="trackWidth">Width:</label>
+                        <input type="range" id="trackWidth" min="40" max="100" step="5" value="60">
+                        <span id="widthValue">60px</span>
+                    </div>
+                    <div class="setting-item">
+                        <button id="generateTrackBtn" class="control-btn">
+                            <i class="fas fa-magic"></i> Generate Track
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Competition Leaderboard -->
+        <div class="competition-section">
+            <h3><i class="fas fa-trophy"></i> AI Competition Leaderboard</h3>
+            <div class="leaderboard">
+                <div class="leaderboard-header">
+                    <span>Rank</span>
+                    <span>Car ID</span>
+                    <span>Generation</span>
+                    <span>Fitness</span>
+                    <span>Distance</span>
+                    <span>Time</span>
+                </div>
+                <div id="leaderboardContent" class="leaderboard-content">
+                    <!-- Leaderboard entries will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Initializing Neural Networks...</h2>
+            <p>Preparing AI cars for evolution</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="neuralNetwork.js"></script>
+    <script src="car.js"></script>
+    <script src="track.js"></script>
+    <script src="visualization.js"></script>
+    <script src="analytics.js"></script>
+    <script src="competition.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

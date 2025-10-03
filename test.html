@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Neural Network Racing</title>
+</head>
+<body>
+    <h1>Testing Neural Network Racing Components</h1>
+    <div id="status">Loading...</div>
+    
+    <script>
+        console.log('Test page loaded');
+        document.getElementById('status').textContent = 'Test page ready';
+    </script>
+    
+    <!-- Load scripts one by one to identify the problematic one -->
+    <script src="neuralNetwork.js"></script>
+    <script>
+        console.log('NeuralNetwork.js loaded');
+        // Test creating a neural network
+        try {
+            const testNN = new NeuralNetwork();
+            console.log('NeuralNetwork created successfully:', testNN);
+        } catch (error) {
+            console.error('Error creating NeuralNetwork:', error);
+        }
+    </script>
+    
+    <script src="car.js"></script>
+    <script>
+        console.log('Car.js loaded');
+        // Test creating a car
+        try {
+            const testCar = new Car(100, 100);
+            console.log('Car created successfully:', testCar);
+        } catch (error) {
+            console.error('Error creating Car:', error);
+        }
+    </script>
+    
+    <script src="track.js"></script>
+    <script>
+        console.log('Track.js loaded');
+        // Test creating a track
+        try {
+            const testTrack = new Track();
+            console.log('Track created successfully:', testTrack);
+        } catch (error) {
+            console.error('Error creating Track:', error);
+        }
+    </script>
+    
+    <script src="visualization.js"></script>
+    <script>
+        console.log('Visualization.js loaded');
+    </script>
+    
+    <script src="analytics.js"></script>
+    <script>
+        console.log('Analytics.js loaded');
+    </script>
+    
+    <script src="competition.js"></script>
+    <script>
+        console.log('Competition.js loaded');
+    </script>
+    
+    <script src="game.js"></script>
+    <script>
+        console.log('Game.js loaded');
+        // Test creating the game but don't initialize it yet
+        try {
+            console.log('NeuralNetworkRacingGame class available:', typeof NeuralNetworkRacingGame);
+        } catch (error) {
+            console.error('Error with Game.js:', error);
+        }
+    </script>
+</body>
+</html>

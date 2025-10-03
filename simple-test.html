@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Game Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+        }
+        canvas {
+            border: 2px solid #333;
+            background: #000;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            background: #333;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Simple Neural Network Racing Test</h1>
+    
+    <div class="status" id="status">
+        Status: Loading...
+    </div>
+    
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <div class="controls">
+        <button onclick="startSimpleTest()">Start Simple Test</button>
+        <button onclick="stopTest()">Stop Test</button>
+    </div>
+    
+    <div id="info">
+        <p>Cars: <span id="carCount">0</span></p>
+        <p>Generation: <span id="generation">0</span></p>
+        <p>FPS: <span id="fps">0</span></p>
+    </div>
+
+    <script>
+        console.log('Starting simple test page...');
+        
+        let game = null;
+        let isRunning = false;
+        
+        function updateStatus(message) {
+            document.getElementById('status').textContent = 'Status: ' + message;
+            console.log('Status:', message);
+        }
+        
+        function updateInfo(cars, gen, fps) {
+            document.getElementById('carCount').textContent = cars;
+            document.getElementById('generation').textContent = gen;
+            document.getElementById('fps').textContent = Math.round(fps);
+        }
+        
+        function startSimpleTest() {
+            try {
+                updateStatus('Initializing simple test...');
+                
+                // Very minimal configuration
+                const config = {
+                    populationSize: 5,  // Only 5 cars
+                    showTrails: false,
+                    showSensors: false,
+                    showNeuralNetwork: false,
+                    showAnalytics: false,
+                    autoEvolve: false,
+                    fps: 20  // Very low FPS
+                };
+                
+                updateStatus('Creating game instance...');
+                game = new NeuralNetworkRacingGame('gameCanvas', config);
+                
+                updateStatus('Starting game...');
+                game.start();
+                isRunning = true;
+                
+                updateStatus('Game started successfully!');
+                
+                // Simple monitoring
+                setInterval(() => {
+                    if (game && isRunning) {
+                        const aliveCars = game.cars ? game.cars.filter(car => car.alive).length : 0;
+                        const generation = game.gameState ? game.gameState.currentGeneration : 0;
+                        const fps = game.performance ? game.performance.fps : 0;
+                        updateInfo(aliveCars, generation, fps);
+                    }
+                }, 1000);
+                
+            } catch (error) {
+                updateStatus('Error: ' + error.message);
+                console.error('Game initialization error:', error);
+            }
+        }
+        
+        function stopTest() {
+            try {
+                if (game && game.stop) {
+                    game.stop();
+                }
+                isRunning = false;
+                updateStatus('Test stopped');
+            } catch (error) {
+                updateStatus('Error stopping: ' + error.message);
+                console.error('Stop error:', error);
+            }
+        }
+        
+        // Load scripts one by one with error handling
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = () => {
+                    console.log('Loaded:', src);
+                    resolve();
+                };
+                script.onerror = () => {
+                    console.error('Failed to load:', src);
+                    reject(new Error('Failed to load ' + src));
+                };
+                document.head.appendChild(script);
+            });
+        }
+        
+        // Load all scripts sequentially
+        async function loadAllScripts() {
+            try {
+                updateStatus('Loading scripts...');
+                
+                await loadScript('neuralNetwork.js');
+                updateStatus('Neural Network loaded');
+                
+                await loadScript('car.js');
+                updateStatus('Car system loaded');
+                
+                await loadScript('track.js');
+                updateStatus('Track system loaded');
+                
+                await loadScript('visualization.js');
+                updateStatus('Visualization loaded');
+                
+                await loadScript('analytics.js');
+                updateStatus('Analytics loaded');
+                
+                await loadScript('competition.js');
+                updateStatus('Competition system loaded');
+                
+                await loadScript('game.js');
+                updateStatus('Game engine loaded');
+                
+                updateStatus('All scripts loaded successfully! Ready to test.');
+                
+            } catch (error) {
+                updateStatus('Script loading failed: ' + error.message);
+                console.error('Script loading error:', error);
+            }
+        }
+        
+        // Start loading when page loads
+        window.addEventListener('load', () => {
+            console.log('Page loaded, starting script loading...');
+            loadAllScripts();
+        });
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏎️ Enhanced Neural Network Racing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 250px;
+            grid-template-rows: 60px 1fr 80px;
+            height: 100vh;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 5px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .left-panel {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+            border-bottom: 2px solid #4ecdc4;
+            padding-bottom: 5px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        }
+
+        .btn.success {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+
+        .slider-container {
+            margin-bottom: 15px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #333;
+            outline: none;
+            margin-top: 5px;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4ecdc4;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-canvas {
+            background: #1a1a1a;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 13px;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .right-panel {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+        }
+
+        .neural-network {
+            margin-bottom: 20px;
+        }
+
+        .network-layer {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .neuron {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(76, 205, 196, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .neuron.active {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            box-shadow: 0 2px 15px rgba(255, 107, 107, 0.5);
+            transform: scale(1.1);
+        }
+
+        .layer-label {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #ccc;
+            margin-bottom: 5px;
+        }
+
+        .car-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .car-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            transition: width 0.3s ease;
+        }
+
+        .controls {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .manual-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+
+        .mode-switch {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 5px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            box-shadow: 0 2px 10px rgba(76, 205, 196, 0.3);
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .game-container {
+                grid-template-columns: 250px 1fr 200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr auto auto;
+            }
+            
+            .left-panel, .right-panel {
+                order: 4;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="logo">🏎️ Neural Racing AI</div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Generation</div>
+                    <div class="stat-value" id="generation">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Best Score</div>
+                    <div class="stat-value" id="bestScore">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Cars Alive</div>
+                    <div class="stat-value" id="carsAlive">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Speed</div>
+                    <div class="stat-value" id="gameSpeed">1x</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-panel">
+            <div class="panel-title">🎮 Game Controls</div>
+            
+            <div class="control-group">
+                <button class="btn success" id="startBtn" onclick="startEvolution()">
+                    🚀 Start Evolution
+                </button>
+                <button class="btn danger" id="resetBtn" onclick="resetGame()" disabled>
+                    🔄 Reset Game
+                </button>
+                <button class="btn" id="pauseBtn" onclick="togglePause()" disabled>
+                    ⏸️ Pause
+                </button>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Population Size: <span id="popValue">20</span></label>
+                <input type="range" class="slider" id="populationSlider" min="10" max="50" value="20" 
+                       onchange="updatePopulation(this.value)">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Game Speed: <span id="speedValue">1x</span></label>
+                <input type="range" class="slider" id="speedSlider" min="0.5" max="3" step="0.5" value="1" 
+                       onchange="updateSpeed(this.value)">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Track Type</label>
+                <select class="btn" id="trackSelect" onchange="changeTrack(this.value)" style="height: auto; padding: 8px;">
+                    <option value="oval">🏁 Oval Track</option>
+                    <option value="circuit">🏎️ Circuit Track</option>
+                    <option value="figure8">∞ Figure 8</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <div class="panel-title" style="font-size: 1rem; margin-bottom: 10px;">📊 Evolution Settings</div>
+                <label class="control-label">Mutation Rate: <span id="mutationValue">0.1</span></label>
+                <input type="range" class="slider" id="mutationSlider" min="0.01" max="0.5" step="0.01" value="0.1" 
+                       onchange="updateMutation(this.value)">
+            </div>
+        </div>
+
+        <div class="game-canvas">
+            <canvas id="gameCanvas"></canvas>
+            <div class="canvas-overlay" id="canvasInfo">
+                <div>🎯 Click to focus</div>
+                <div>⌨️ WASD for manual control</div>
+            </div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div>Initializing Neural Network...</div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-title">🧠 Neural Network</div>
+            
+            <div class="neural-network" id="neuralNetwork">
+                <div class="layer-label">Input Layer (Sensors)</div>
+                <div class="network-layer" id="inputLayer">
+                    <div class="neuron" title="Distance Front">F</div>
+                    <div class="neuron" title="Distance Left">L</div>
+                    <div class="neuron" title="Distance Right">R</div>
+                    <div class="neuron" title="Speed">S</div>
+                    <div class="neuron" title="Angle">A</div>
+                </div>
+                
+                <div class="layer-label">Hidden Layer</div>
+                <div class="network-layer" id="hiddenLayer">
+                    <div class="neuron">H1</div>
+                    <div class="neuron">H2</div>
+                    <div class="neuron">H3</div>
+                    <div class="neuron">H4</div>
+                </div>
+                
+                <div class="layer-label">Output Layer</div>
+                <div class="network-layer" id="outputLayer">
+                    <div class="neuron" title="Turn Left">⬅️</div>
+                    <div class="neuron" title="Go Straight">⬆️</div>
+                    <div class="neuron" title="Turn Right">➡️</div>
+                </div>
+            </div>
+
+            <div class="car-info" id="bestCarInfo">
+                <div style="font-weight: bold; margin-bottom: 10px; color: #4ecdc4;">🏆 Best Car Stats</div>
+                <div class="car-stat">
+                    <span>Fitness:</span>
+                    <span id="bestFitness">0</span>
+                </div>
+                <div class="car-stat">
+                    <span>Distance:</span>
+                    <span id="bestDistance">0m</span>
+                </div>
+                <div class="car-stat">
+                    <span>Checkpoints:</span>
+                    <span id="bestCheckpoints">0/8</span>
+                </div>
+                <div class="car-stat">
+                    <span>Survival Time:</span>
+                    <span id="bestTime">0s</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="fitnessProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="car-info">
+                <div style="font-weight: bold; margin-bottom: 10px; color: #ff6b6b;">📈 Generation Stats</div>
+                <div class="car-stat">
+                    <span>Average Fitness:</span>
+                    <span id="avgFitness">0</span>
+                </div>
+                <div class="car-stat">
+                    <span>Improvement:</span>
+                    <span id="improvement">0%</span>
+                </div>
+                <div class="car-stat">
+                    <span>Mutations:</span>
+                    <span id="mutations">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="mode-switch">
+                <button class="mode-btn active" onclick="setMode('ai')">🤖 AI Mode</button>
+                <button class="mode-btn" onclick="setMode('manual')">🎮 Manual</button>
+            </div>
+            
+            <div class="manual-controls" id="manualControls" style="display: none;">
+                <button class="control-btn" onmousedown="startControl('left')" onmouseup="stopControl('left')" 
+                        ontouchstart="startControl('left')" ontouchend="stopControl('left')">⬅️</button>
+                <button class="control-btn" onmousedown="startControl('up')" onmouseup="stopControl('up')"
+                        ontouchstart="startControl('up')" ontouchend="stopControl('up')">⬆️</button>
+                <button class="control-btn" onmousedown="startControl('down')" onmouseup="stopControl('down')"
+                        ontouchstart="startControl('down')" ontouchend="stopControl('down')">⬇️</button>
+                <button class="control-btn" onmousedown="startControl('right')" onmouseup="stopControl('right')"
+                        ontouchstart="startControl('right')" ontouchend="stopControl('right')">➡️</button>
+            </div>
+
+            <div style="text-align: center;">
+                <div style="font-size: 0.9rem; opacity: 0.8;">
+                    Press SPACE to switch modes | ESC to pause
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Neural Network Racing Game
+        class EnhancedGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.isRunning = false;
+                this.isPaused = false;
+                this.mode = 'ai'; // 'ai' or 'manual'
+                
+                // Game settings
+                this.populationSize = 20;
+                this.generation = 0;
+                this.gameSpeed = 1;
+                this.mutationRate = 0.1;
+                this.trackType = 'oval';
+                
+                // Game state
+                this.cars = [];
+                this.manualCar = null;
+                this.track = null;
+                this.bestCar = null;
+                this.bestFitness = 0;
+                this.generationStats = {
+                    avgFitness: 0,
+                    improvement: 0,
+                    mutations: 0
+                };
+                
+                // Controls
+                this.keys = {};
+                this.manualControls = {
+                    left: false,
+                    right: false,
+                    up: false,
+                    down: false
+                };
+                
+                // Performance
+                this.fps = 60;
+                this.frameInterval = 1000 / this.fps;
+                this.lastFrameTime = 0;
+                this.frameCount = 0;
+                
+                this.init();
+            }
+
+            init() {
+                this.setupCanvas();
+                this.setupEventListeners();
+                this.createTrack();
+                this.hideLoading();
+                this.updateUI();
+            }
+
+            setupCanvas() {
+                const container = this.canvas.parentElement;
+                const resizeCanvas = () => {
+                    const rect = container.getBoundingClientRect();
+                    this.canvas.width = rect.width;
+                    this.canvas.height = rect.height;
+                };
+                
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            setupEventListeners() {
+                // Keyboard controls
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.key.toLowerCase()] = true;
+                    
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        this.toggleMode();
+                    } else if (e.key === 'Escape') {
+                        this.togglePause();
+                    }
+                });
+                
+                document.addEventListener('keyup', (e) => {
+                    this.keys[e.key.toLowerCase()] = false;
+                });
+
+                // Canvas focus
+                this.canvas.addEventListener('click', () => {
+                    this.canvas.focus();
+                });
+
+                this.canvas.tabIndex = 1000;
+            }
+
+            createTrack() {
+                const centerX = this.canvas.width / 2;
+                const centerY = this.canvas.height / 2;
+                const size = Math.min(this.canvas.width, this.canvas.height) * 0.35;
+                
+                this.track = {
+                    centerX,
+                    centerY,
+                    size,
+                    width: 80,
+                    checkpoints: [],
+                    walls: []
+                };
+
+                // Create different track types
+                switch (this.trackType) {
+                    case 'oval':
+                        this.createOvalTrack();
+                        break;
+                    case 'circuit':
+                        this.createCircuitTrack();
+                        break;
+                    case 'figure8':
+                        this.createFigure8Track();
+                        break;
+                }
+            }
+
+            createOvalTrack() {
+                const { centerX, centerY, size } = this.track;
+                
+                // Create checkpoints in oval
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    this.track.checkpoints.push({
+                        x: centerX + Math.cos(angle) * size,
+                        y: centerY + Math.sin(angle) * size * 0.6,
+                        angle: angle,
+                        id: i
+                    });
+                }
+            }
+
+            createCircuitTrack() {
+                const { centerX, centerY, size } = this.track;
+                const points = [
+                    { x: centerX + size, y: centerY },
+                    { x: centerX + size * 0.7, y: centerY - size * 0.8 },
+                    { x: centerX - size * 0.3, y: centerY - size * 0.9 },
+                    { x: centerX - size, y: centerY - size * 0.3 },
+                    { x: centerX - size * 0.8, y: centerY + size * 0.5 },
+                    { x: centerX, y: centerY + size * 0.8 },
+                    { x: centerX + size * 0.6, y: centerY + size * 0.4 },
+                    { x: centerX + size * 0.9, y: centerY + size * 0.1 }
+                ];
+                
+                this.track.checkpoints = points.map((point, i) => ({
+                    ...point,
+                    angle: Math.atan2(
+                        points[(i + 1) % points.length].y - point.y,
+                        points[(i + 1) % points.length].x - point.x
+                    ),
+                    id: i
+                }));
+            }
+
+            createFigure8Track() {
+                const { centerX, centerY, size } = this.track;
+                
+                for (let i = 0; i < 16; i++) {
+                    const t = (i / 16) * Math.PI * 4;
+                    const x = centerX + Math.sin(t) * size;
+                    const y = centerY + Math.sin(t * 2) * size * 0.5;
+                    
+                    this.track.checkpoints.push({
+                        x, y,
+                        angle: Math.atan2(
+                            Math.cos(t * 2) * size * 0.5 * 2,
+                            Math.cos(t) * size
+                        ),
+                        id: i
+                    });
+                }
+            }
+
+            createCar(x, y, angle = 0) {
+                return {
+                    x: x || this.track.checkpoints[0].x,
+                    y: y || this.track.checkpoints[0].y,
+                    angle: angle || this.track.checkpoints[0].angle,
+                    speed: 0,
+                    maxSpeed: 4,
+                    acceleration: 0.2,
+                    turnSpeed: 0.08,
+                    friction: 0.95,
+                    
+                    // AI properties
+                    brain: this.createBrain(),
+                    fitness: 0,
+                    distance: 0,
+                    checkpointIndex: 0,
+                    alive: true,
+                    survivalTime: 0,
+                    
+                    // Sensors
+                    sensors: [],
+                    sensorLength: 100,
+                    
+                    // Visual
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`
+                };
+            }
+
+            createBrain() {
+                return {
+                    // Simple neural network weights
+                    inputToHidden: Array(5).fill(0).map(() => 
+                        Array(4).fill(0).map(() => Math.random() * 2 - 1)
+                    ),
+                    hiddenToOutput: Array(4).fill(0).map(() => 
+                        Array(3).fill(0).map(() => Math.random() * 2 - 1)
+                    ),
+                    
+                    // Activation function
+                    activate: function(inputs) {
+                        // Hidden layer
+                        const hidden = [];
+                        for (let h = 0; h < 4; h++) {
+                            let sum = 0;
+                            for (let i = 0; i < inputs.length; i++) {
+                                sum += inputs[i] * this.inputToHidden[i][h];
+                            }
+                            hidden[h] = Math.tanh(sum);
+                        }
+                        
+                        // Output layer
+                        const outputs = [];
+                        for (let o = 0; o < 3; o++) {
+                            let sum = 0;
+                            for (let h = 0; h < hidden.length; h++) {
+                                sum += hidden[h] * this.hiddenToOutput[h][o];
+                            }
+                            outputs[o] = Math.tanh(sum);
+                        }
+                        
+                        return { hidden, outputs };
+                    }
+                };
+            }
+
+            startEvolution() {
+                this.isRunning = true;
+                this.isPaused = false;
+                this.generation++;
+                this.cars = [];
+                
+                // Create AI cars
+                if (this.mode === 'ai') {
+                    for (let i = 0; i < this.populationSize; i++) {
+                        this.cars.push(this.createCar());
+                    }
+                } else {
+                    // Create manual car
+                    this.manualCar = this.createCar();
+                    this.cars = [this.manualCar];
+                }
+                
+                this.updateUI();
+                this.gameLoop();
+                
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('resetBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = false;
+            }
+
+            gameLoop() {
+                if (!this.isRunning || this.isPaused) {
+                    if (this.isRunning) {
+                        requestAnimationFrame(() => this.gameLoop());
+                    }
+                    return;
+                }
+                
+                const currentTime = Date.now();
+                if (currentTime - this.lastFrameTime >= this.frameInterval / this.gameSpeed) {
+                    this.update();
+                    this.render();
+                    this.lastFrameTime = currentTime;
+                    this.frameCount++;
+                }
+                
+                requestAnimationFrame(() => this.gameLoop());
+            }
+
+            update() {
+                let aliveCars = 0;
+                
+                for (let car of this.cars) {
+                    if (!car.alive) continue;
+                    
+                    aliveCars++;
+                    car.survivalTime++;
+                    
+                    if (this.mode === 'ai') {
+                        this.updateAICar(car);
+                    } else {
+                        this.updateManualCar(car);
+                    }
+                    
+                    this.updateCarPhysics(car);
+                    this.checkCollisions(car);
+                    this.updateFitness(car);
+                    this.updateSensors(car);
+                }
+                
+                // Check if generation is complete
+                if (aliveCars === 0 && this.mode === 'ai') {
+                    this.nextGeneration();
+                } else if (aliveCars === 0 && this.mode === 'manual') {
+                    this.resetGame();
+                }
+                
+                this.updateUI();
+                this.updateNeuralNetworkVisualization();
+            }
+
+            updateAICar(car) {
+                const sensorData = this.getSensorData(car);
+                const decision = car.brain.activate(sensorData);
+                
+                // Apply AI decision
+                const outputs = decision.outputs;
+                if (outputs[0] > 0.5) { // Turn left
+                    car.angle -= car.turnSpeed;
+                } else if (outputs[2] > 0.5) { // Turn right
+                    car.angle += car.turnSpeed;
+                }
+                
+                // Always accelerate (simplified)
+                car.speed = Math.min(car.speed + car.acceleration, car.maxSpeed);
+            }
+
+            updateManualCar(car) {
+                // Manual controls
+                if (this.keys['a'] || this.keys['arrowleft'] || this.manualControls.left) {
+                    car.angle -= car.turnSpeed;
+                }
+                if (this.keys['d'] || this.keys['arrowright'] || this.manualControls.right) {
+                    car.angle += car.turnSpeed;
+                }
+                if (this.keys['w'] || this.keys['arrowup'] || this.manualControls.up) {
+                    car.speed = Math.min(car.speed + car.acceleration, car.maxSpeed);
+                }
+                if (this.keys['s'] || this.keys['arrowdown'] || this.manualControls.down) {
+                    car.speed = Math.max(car.speed - car.acceleration * 2, -car.maxSpeed * 0.5);
+                }
+            }
+
+            updateCarPhysics(car) {
+                // Apply movement
+                car.x += Math.cos(car.angle) * car.speed;
+                car.y += Math.sin(car.angle) * car.speed;
+                
+                // Apply friction
+                car.speed *= car.friction;
+                
+                // Update distance
+                car.distance += Math.abs(car.speed);
+            }
+
+            getSensorData(car) {
+                const sensors = [];
+                const angles = [-Math.PI/4, -Math.PI/8, 0, Math.PI/8, Math.PI/4]; // 5 sensors
+                
+                car.sensors = [];
+                
+                for (let angle of angles) {
+                    const sensorAngle = car.angle + angle;
+                    const distance = this.castRay(car.x, car.y, sensorAngle, car.sensorLength);
+                    sensors.push(distance / car.sensorLength); // Normalize
+                    car.sensors.push({
+                        angle: sensorAngle,
+                        distance: distance,
+                        endX: car.x + Math.cos(sensorAngle) * distance,
+                        endY: car.y + Math.sin(sensorAngle) * distance
+                    });
+                }
+                
+                return sensors;
+            }
+
+            castRay(x, y, angle, maxLength) {
+                const step = 5;
+                let distance = 0;
+                
+                while (distance < maxLength) {
+                    const testX = x + Math.cos(angle) * distance;
+                    const testY = y + Math.sin(angle) * distance;
+                    
+                    if (this.isWall(testX, testY)) {
+                        return distance;
+                    }
+                    
+                    distance += step;
+                }
+                
+                return maxLength;
+            }
+
+            isWall(x, y) {
+                // Check canvas boundaries
+                if (x < 0 || x > this.canvas.width || y < 0 || y > this.canvas.height) {
+                    return true;
+                }
+                
+                // Check track boundaries (simplified)
+                const dx = x - this.track.centerX;
+                const dy = y - this.track.centerY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (this.trackType === 'oval') {
+                    const radiusX = this.track.size;
+                    const radiusY = this.track.size * 0.6;
+                    const normalizedDistance = Math.sqrt((dx/radiusX)**2 + (dy/radiusY)**2);
+                    return normalizedDistance > 1.2 || normalizedDistance < 0.6;
+                }
+                
+                return distance > this.track.size * 1.5 || distance < this.track.size * 0.3;
+            }
+
+            checkCollisions(car) {
+                if (this.isWall(car.x, car.y)) {
+                    car.alive = false;
+                }
+                
+                // Check checkpoint progression
+                const checkpoint = this.track.checkpoints[car.checkpointIndex];
+                if (checkpoint) {
+                    const dx = car.x - checkpoint.x;
+                    const dy = car.y - checkpoint.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 30) {
+                        car.checkpointIndex = (car.checkpointIndex + 1) % this.track.checkpoints.length;
+                        car.fitness += 100; // Checkpoint bonus
+                    }
+                }
+            }
+
+            updateFitness(car) {
+                // Base fitness from survival time
+                car.fitness += 0.1;
+                
+                // Distance bonus
+                car.fitness += car.speed * 0.5;
+                
+                // Checkpoint bonus (already added in checkCollisions)
+                
+                // Update best car
+                if (car.fitness > this.bestFitness) {
+                    this.bestFitness = car.fitness;
+                    this.bestCar = car;
+                }
+            }
+
+            nextGeneration() {
+                // Calculate generation stats
+                const totalFitness = this.cars.reduce((sum, car) => sum + car.fitness, 0);
+                const prevAvgFitness = this.generationStats.avgFitness;
+                this.generationStats.avgFitness = totalFitness / this.cars.length;
+                this.generationStats.improvement = prevAvgFitness > 0 ? 
+                    ((this.generationStats.avgFitness - prevAvgFitness) / prevAvgFitness * 100) : 0;
+                
+                // Sort by fitness
+                this.cars.sort((a, b) => b.fitness - a.fitness);
+                
+                // Create next generation
+                const newCars = [];
+                const eliteCount = Math.floor(this.populationSize * 0.2);
+                
+                // Keep elite
+                for (let i = 0; i < eliteCount; i++) {
+                    const newCar = this.createCar();
+                    this.copyBrain(this.cars[i].brain, newCar.brain);
+                    newCars.push(newCar);
+                }
+                
+                // Create offspring
+                this.generationStats.mutations = 0;
+                while (newCars.length < this.populationSize) {
+                    const parent1 = this.selectParent();
+                    const parent2 = this.selectParent();
+                    const child = this.createCar();
+                    
+                    this.crossover(parent1.brain, parent2.brain, child.brain);
+                    this.mutate(child.brain);
+                    
+                    newCars.push(child);
+                }
+                
+                this.cars = newCars;
+                this.generation++;
+            }
+
+            selectParent() {
+                // Tournament selection
+                const tournamentSize = 3;
+                let best = this.cars[Math.floor(Math.random() * this.cars.length)];
+                
+                for (let i = 1; i < tournamentSize; i++) {
+                    const competitor = this.cars[Math.floor(Math.random() * this.cars.length)];
+                    if (competitor.fitness > best.fitness) {
+                        best = competitor;
+                    }
+                }
+                
+                return best;
+            }
+
+            crossover(brain1, brain2, childBrain) {
+                // Crossover input to hidden weights
+                for (let i = 0; i < brain1.inputToHidden.length; i++) {
+                    for (let j = 0; j < brain1.inputToHidden[i].length; j++) {
+                        childBrain.inputToHidden[i][j] = Math.random() < 0.5 ? 
+                            brain1.inputToHidden[i][j] : brain2.inputToHidden[i][j];
+                    }
+                }
+                
+                // Crossover hidden to output weights
+                for (let i = 0; i < brain1.hiddenToOutput.length; i++) {
+                    for (let j = 0; j < brain1.hiddenToOutput[i].length; j++) {
+                        childBrain.hiddenToOutput[i][j] = Math.random() < 0.5 ? 
+                            brain1.hiddenToOutput[i][j] : brain2.hiddenToOutput[i][j];
+                    }
+                }
+            }
+
+            mutate(brain) {
+                // Mutate input to hidden weights
+                for (let i = 0; i < brain.inputToHidden.length; i++) {
+                    for (let j = 0; j < brain.inputToHidden[i].length; j++) {
+                        if (Math.random() < this.mutationRate) {
+                            brain.inputToHidden[i][j] += (Math.random() - 0.5) * 0.5;
+                            this.generationStats.mutations++;
+                        }
+                    }
+                }
+                
+                // Mutate hidden to output weights
+                for (let i = 0; i < brain.hiddenToOutput.length; i++) {
+                    for (let j = 0; j < brain.hiddenToOutput[i].length; j++) {
+                        if (Math.random() < this.mutationRate) {
+                            brain.hiddenToOutput[i][j] += (Math.random() - 0.5) * 0.5;
+                            this.generationStats.mutations++;
+                        }
+                    }
+                }
+            }
+
+            copyBrain(source, target) {
+                for (let i = 0; i < source.inputToHidden.length; i++) {
+                    for (let j = 0; j < source.inputToHidden[i].length; j++) {
+                        target.inputToHidden[i][j] = source.inputToHidden[i][j];
+                    }
+                }
+                
+                for (let i = 0; i < source.hiddenToOutput.length; i++) {
+                    for (let j = 0; j < source.hiddenToOutput[i].length; j++) {
+                        target.hiddenToOutput[i][j] = source.hiddenToOutput[i][j];
+                    }
+                }
+            }
+
+            render() {
+                // Clear canvas
+                this.ctx.fillStyle = '#1a1a1a';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw track
+                this.drawTrack();
+                
+                // Draw cars
+                this.drawCars();
+                
+                // Draw sensors for best car
+                if (this.bestCar && this.bestCar.alive) {
+                    this.drawSensors(this.bestCar);
+                }
+            }
+
+            drawTrack() {
+                const { centerX, centerY, size, width } = this.track;
+                
+                // Draw track based on type
+                this.ctx.strokeStyle = '#444';
+                this.ctx.lineWidth = width;
+                
+                if (this.trackType === 'oval') {
+                    this.ctx.beginPath();
+                    this.ctx.ellipse(centerX, centerY, size, size * 0.6, 0, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                    
+                    // Inner track
+                    this.ctx.strokeStyle = '#666';
+                    this.ctx.lineWidth = width - 20;
+                    this.ctx.beginPath();
+                    this.ctx.ellipse(centerX, centerY, size, size * 0.6, 0, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                } else {
+                    // Draw path for other track types
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.track.checkpoints[0].x, this.track.checkpoints[0].y);
+                    for (let i = 1; i < this.track.checkpoints.length; i++) {
+                        this.ctx.lineTo(this.track.checkpoints[i].x, this.track.checkpoints[i].y);
+                    }
+                    this.ctx.closePath();
+                    this.ctx.stroke();
+                }
+                
+                // Draw checkpoints
+                this.ctx.fillStyle = '#4ecdc4';
+                for (let i = 0; i < this.track.checkpoints.length; i++) {
+                    const checkpoint = this.track.checkpoints[i];
+                    this.ctx.beginPath();
+                    this.ctx.arc(checkpoint.x, checkpoint.y, 8, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    
+                    // Checkpoint number
+                    this.ctx.fillStyle = '#000';
+                    this.ctx.font = '12px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(i.toString(), checkpoint.x, checkpoint.y + 4);
+                    this.ctx.fillStyle = '#4ecdc4';
+                }
+            }
+
+            drawCars() {
+                for (let car of this.cars) {
+                    if (!car.alive) continue;
+                    
+                    this.ctx.save();
+                    this.ctx.translate(car.x, car.y);
+                    this.ctx.rotate(car.angle);
+                    
+                    // Car body
+                    this.ctx.fillStyle = car === this.bestCar ? '#ff6b6b' : car.color;
+                    this.ctx.fillRect(-12, -6, 24, 12);
+                    
+                    // Car details
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.fillRect(8, -4, 6, 8); // Front
+                    this.ctx.fillStyle = '#333';
+                    this.ctx.fillRect(-8, -4, 4, 8); // Windows
+                    
+                    this.ctx.restore();
+                }
+            }
+
+            drawSensors(car) {
+                if (!car.sensors) return;
+                
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                this.ctx.lineWidth = 1;
+                
+                for (let sensor of car.sensors) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(car.x, car.y);
+                    this.ctx.lineTo(sensor.endX, sensor.endY);
+                    this.ctx.stroke();
+                    
+                    // Sensor endpoint
+                    this.ctx.fillStyle = 'rgba(255, 107, 107, 0.8)';
+                    this.ctx.beginPath();
+                    this.ctx.arc(sensor.endX, sensor.endY, 3, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+            }
+
+            updateUI() {
+                document.getElementById('generation').textContent = this.generation;
+                document.getElementById('bestScore').textContent = Math.floor(this.bestFitness);
+                document.getElementById('carsAlive').textContent = this.cars.filter(c => c.alive).length;
+                document.getElementById('gameSpeed').textContent = this.gameSpeed + 'x';
+                
+                if (this.bestCar) {
+                    document.getElementById('bestFitness').textContent = Math.floor(this.bestCar.fitness);
+                    document.getElementById('bestDistance').textContent = Math.floor(this.bestCar.distance) + 'm';
+                    document.getElementById('bestCheckpoints').textContent = 
+                        this.bestCar.checkpointIndex + '/' + this.track.checkpoints.length;
+                    document.getElementById('bestTime').textContent = 
+                        Math.floor(this.bestCar.survivalTime / 60) + 's';
+                    
+                    const progress = Math.min((this.bestCar.fitness / 1000) * 100, 100);
+                    document.getElementById('fitnessProgress').style.width = progress + '%';
+                }
+                
+                document.getElementById('avgFitness').textContent = Math.floor(this.generationStats.avgFitness);
+                document.getElementById('improvement').textContent = 
+                    this.generationStats.improvement.toFixed(1) + '%';
+                document.getElementById('mutations').textContent = this.generationStats.mutations;
+            }
+
+            updateNeuralNetworkVisualization() {
+                if (!this.bestCar || !this.bestCar.alive) return;
+                
+                const sensorData = this.getSensorData(this.bestCar);
+                const decision = this.bestCar.brain.activate(sensorData);
+                
+                // Update input neurons
+                const inputNeurons = document.querySelectorAll('#inputLayer .neuron');
+                sensorData.forEach((value, i) => {
+                    if (inputNeurons[i]) {
+                        inputNeurons[i].classList.toggle('active', value > 0.5);
+                    }
+                });
+                
+                // Update hidden neurons
+                const hiddenNeurons = document.querySelectorAll('#hiddenLayer .neuron');
+                decision.hidden.forEach((value, i) => {
+                    if (hiddenNeurons[i]) {
+                        hiddenNeurons[i].classList.toggle('active', value > 0.5);
+                    }
+                });
+                
+                // Update output neurons
+                const outputNeurons = document.querySelectorAll('#outputLayer .neuron');
+                decision.outputs.forEach((value, i) => {
+                    if (outputNeurons[i]) {
+                        outputNeurons[i].classList.toggle('active', value > 0.5);
+                    }
+                });
+            }
+
+            // Control methods
+            togglePause() {
+                this.isPaused = !this.isPaused;
+                document.getElementById('pauseBtn').textContent = this.isPaused ? '▶️ Resume' : '⏸️ Pause';
+            }
+
+            toggleMode() {
+                this.mode = this.mode === 'ai' ? 'manual' : 'ai';
+                this.setMode(this.mode);
+            }
+
+            setMode(mode) {
+                this.mode = mode;
+                const aiBtn = document.querySelector('.mode-btn:first-child');
+                const manualBtn = document.querySelector('.mode-btn:last-child');
+                const manualControls = document.getElementById('manualControls');
+                
+                if (mode === 'ai') {
+                    aiBtn.classList.add('active');
+                    manualBtn.classList.remove('active');
+                    manualControls.style.display = 'none';
+                } else {
+                    aiBtn.classList.remove('active');
+                    manualBtn.classList.add('active');
+                    manualControls.style.display = 'flex';
+                }
+                
+                if (this.isRunning) {
+                    this.resetGame();
+                }
+            }
+
+            resetGame() {
+                this.isRunning = false;
+                this.isPaused = false;
+                this.generation = 0;
+                this.bestFitness = 0;
+                this.bestCar = null;
+                this.cars = [];
+                this.manualCar = null;
+                
+                this.render();
+                this.updateUI();
+                
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('resetBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+            }
+
+            hideLoading() {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('canvasInfo').style.display = 'block';
+            }
+
+            // Settings update methods
+            updatePopulation(value) {
+                this.populationSize = parseInt(value);
+                document.getElementById('popValue').textContent = value;
+            }
+
+            updateSpeed(value) {
+                this.gameSpeed = parseFloat(value);
+                document.getElementById('speedValue').textContent = value + 'x';
+            }
+
+            updateMutation(value) {
+                this.mutationRate = parseFloat(value);
+                document.getElementById('mutationValue').textContent = value;
+            }
+
+            changeTrack(type) {
+                this.trackType = type;
+                this.createTrack();
+                if (!this.isRunning) {
+                    this.render();
+                }
+            }
+        }
+
+        // Global game instance
+        let game;
+
+        // Initialize game
+        window.addEventListener('load', () => {
+            try {
+                game = new EnhancedGame();
+            } catch (error) {
+                console.error('Game initialization failed:', error);
+                alert('Failed to initialize game: ' + error.message);
+            }
+        });
+
+        // Global control functions
+        function startEvolution() {
+            if (game) game.startEvolution();
+        }
+
+        function resetGame() {
+            if (game) game.resetGame();
+        }
+
+        function togglePause() {
+            if (game) game.togglePause();
+        }
+
+        function setMode(mode) {
+            if (game) game.setMode(mode);
+        }
+
+        function updatePopulation(value) {
+            if (game) game.updatePopulation(value);
+        }
+
+        function updateSpeed(value) {
+            if (game) game.updateSpeed(value);
+        }
+
+        function updateMutation(value) {
+            if (game) game.updateMutation(value);
+        }
+
+        function changeTrack(type) {
+            if (game) game.changeTrack(type);
+        }
+
+        // Manual control functions
+        function startControl(direction) {
+            if (game) game.manualControls[direction] = true;
+        }
+
+        function stopControl(direction) {
+            if (game) game.manualControls[direction] = false;
+        }
+
+        // Prevent context menu on touch devices
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>

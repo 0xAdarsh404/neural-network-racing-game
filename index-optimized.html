@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Network Racing Game - Optimized</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #00ff88;
+        }
+        
+        .game-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #00ff88;
+        }
+        
+        .header-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        
+        .game-main {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .game-canvas-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #00ff88;
+            border-radius: 10px;
+            background: #000;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+        
+        .game-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .control-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(0, 255, 136, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid #00ff88;
+        }
+        
+        .control-btn:hover {
+            background: rgba(0, 255, 136, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .control-btn.primary {
+            background: #00ff88;
+            color: #000;
+        }
+        
+        .control-btn.primary:hover {
+            background: #00cc6a;
+        }
+        
+        .game-sidebar {
+            width: 350px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #333;
+        }
+        
+        .config-section {
+            margin-bottom: 25px;
+        }
+        
+        .config-section h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .config-item {
+            margin-bottom: 15px;
+        }
+        
+        .config-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .config-item input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #333;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .config-item input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .status-display {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #00ff88;
+        }
+        
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+            color: #ff6666;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header -->
+        <header class="game-header">
+            <div class="header-content">
+                <h1>🧠 Neural Network Racing</h1>
+                <p>Self-Learning AI Cars with Genetic Algorithms</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Generation:</span>
+                    <span class="stat-value" id="generation">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best Fitness:</span>
+                    <span class="stat-value" id="bestFitness">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Cars Alive:</span>
+                    <span class="stat-value" id="carsAlive">20</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <div class="game-main">
+            <!-- Game Canvas -->
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+                <div class="game-controls">
+                    <button id="startBtn" class="control-btn primary">
+                        ▶ Start Evolution
+                    </button>
+                    <button id="pauseBtn" class="control-btn">
+                        ⏸ Pause
+                    </button>
+                    <button id="resetBtn" class="control-btn">
+                        🔄 Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="game-sidebar">
+                <!-- Game Configuration -->
+                <div class="config-section">
+                    <h3>🎮 Game Configuration</h3>
+                    <div class="config-item">
+                        <label for="populationSize">Population Size:</label>
+                        <input type="number" id="populationSize" value="20" min="5" max="100">
+                    </div>
+                    <div class="config-item">
+                        <label for="mutationRate">Mutation Rate:</label>
+                        <input type="number" id="mutationRate" value="0.1" min="0.01" max="1" step="0.01">
+                    </div>
+                    <div class="config-item">
+                        <label for="fps">FPS:</label>
+                        <input type="number" id="fps" value="30" min="10" max="60">
+                    </div>
+                </div>
+
+                <!-- Visual Settings -->
+                <div class="config-section">
+                    <h3>👁 Visual Settings</h3>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="showTrails">
+                        <label for="showTrails">Show Car Trails</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="showSensors">
+                        <label for="showSensors">Show Sensors</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="showNeuralNetwork">
+                        <label for="showNeuralNetwork">Show Neural Network</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="showAnalytics" checked>
+                        <label for="showAnalytics">Show Analytics</label>
+                    </div>
+                </div>
+
+                <!-- Game Status -->
+                <div class="config-section">
+                    <h3>📊 Game Status</h3>
+                    <div class="status-display">
+                        <div class="status-item">
+                            <span>Status:</span>
+                            <span id="gameStatus">Ready</span>
+                        </div>
+                        <div class="status-item">
+                            <span>FPS:</span>
+                            <span id="currentFps">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span>Time:</span>
+                            <span id="gameTime">0s</span>
+                        </div>
+                        <div class="status-item">
+                            <span>Best Distance:</span>
+                            <span id="bestDistance">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div id="loadingIndicator" class="loading">
+        Loading Neural Network Racing Game...
+    </div>
+
+    <!-- Error display -->
+    <div id="errorDisplay" class="error" style="display: none;">
+        <h3>Error Loading Game</h3>
+        <p id="errorMessage"></p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="neuralNetwork.js"></script>
+    <script src="car.js"></script>
+    <script src="track.js"></script>
+    <script src="visualization.js"></script>
+    <script src="analytics.js"></script>
+    <script src="competition.js"></script>
+    <script src="game.js"></script>
+
+    <script>
+        console.log('Starting optimized Neural Network Racing Game...');
+        
+        let game = null;
+        let gameStarted = false;
+        
+        // UI Elements
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorDisplay = document.getElementById('errorDisplay');
+        const errorMessage = document.getElementById('errorMessage');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Status elements
+        const gameStatus = document.getElementById('gameStatus');
+        const currentFps = document.getElementById('currentFps');
+        const gameTime = document.getElementById('gameTime');
+        const generation = document.getElementById('generation');
+        const bestFitness = document.getElementById('bestFitness');
+        const carsAlive = document.getElementById('carsAlive');
+        const bestDistance = document.getElementById('bestDistance');
+        
+        function updateStatus(status) {
+            gameStatus.textContent = status;
+            console.log('Game Status:', status);
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorDisplay.style.display = 'block';
+            loadingIndicator.style.display = 'none';
+            console.error('Game Error:', message);
+        }
+        
+        function hideLoading() {
+            loadingIndicator.style.display = 'none';
+        }
+        
+        // Game configuration from UI
+        function getGameConfig() {
+            return {
+                populationSize: parseInt(document.getElementById('populationSize').value) || 20,
+                mutationRate: parseFloat(document.getElementById('mutationRate').value) || 0.1,
+                fps: parseInt(document.getElementById('fps').value) || 30,
+                showTrails: document.getElementById('showTrails').checked,
+                showSensors: document.getElementById('showSensors').checked,
+                showNeuralNetwork: document.getElementById('showNeuralNetwork').checked,
+                showAnalytics: document.getElementById('showAnalytics').checked,
+                autoEvolve: false
+            };
+        }
+        
+        // Start game function
+        function startGame() {
+            try {
+                if (gameStarted) {
+                    updateStatus('Game already running');
+                    return;
+                }
+                
+                updateStatus('Initializing...');
+                
+                const config = getGameConfig();
+                console.log('Game config:', config);
+                
+                game = new NeuralNetworkRacingGame('gameCanvas', config);
+                
+                updateStatus('Starting evolution...');
+                game.start();
+                gameStarted = true;
+                
+                startBtn.textContent = '⏸ Running';
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                resetBtn.disabled = false;
+                
+                updateStatus('Running');
+                
+                // Update stats periodically
+                setInterval(updateGameStats, 1000);
+                
+            } catch (error) {
+                showError('Failed to start game: ' + error.message);
+                console.error('Start game error:', error);
+            }
+        }
+        
+        // Update game statistics
+        function updateGameStats() {
+            if (!game || !gameStarted) return;
+            
+            try {
+                // Update FPS
+                if (game.performance) {
+                    currentFps.textContent = Math.round(game.performance.fps || 0);
+                }
+                
+                // Update generation
+                if (game.gameState) {
+                    generation.textContent = game.gameState.currentGeneration || 1;
+                }
+                
+                // Update cars alive
+                if (game.cars) {
+                    const alive = game.cars.filter(car => car.alive).length;
+                    carsAlive.textContent = alive;
+                }
+                
+                // Update best fitness and distance
+                if (game.competition && game.competition.bestFitness !== undefined) {
+                    bestFitness.textContent = Math.round(game.competition.bestFitness);
+                    bestDistance.textContent = Math.round(game.competition.bestDistance || 0);
+                }
+                
+            } catch (error) {
+                console.warn('Stats update error:', error);
+            }
+        }
+        
+        // Pause game
+        function pauseGame() {
+            try {
+                if (game && game.pause) {
+                    game.pause();
+                    updateStatus('Paused');
+                    pauseBtn.textContent = '▶ Resume';
+                } else if (game && game.resume) {
+                    game.resume();
+                    updateStatus('Running');
+                    pauseBtn.textContent = '⏸ Pause';
+                }
+            } catch (error) {
+                console.error('Pause error:', error);
+            }
+        }
+        
+        // Reset game
+        function resetGame() {
+            try {
+                if (game && game.stop) {
+                    game.stop();
+                }
+                gameStarted = false;
+                
+                startBtn.textContent = '▶ Start Evolution';
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                resetBtn.disabled = true;
+                
+                updateStatus('Ready');
+                
+                // Reset stats
+                currentFps.textContent = '0';
+                generation.textContent = '1';
+                carsAlive.textContent = '20';
+                bestFitness.textContent = '0';
+                bestDistance.textContent = '0';
+                
+            } catch (error) {
+                console.error('Reset error:', error);
+            }
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', pauseGame);
+        resetBtn.addEventListener('click', resetGame);
+        
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            console.log('Page loaded successfully');
+            hideLoading();
+            updateStatus('Ready to start');
+            
+            // Disable pause and reset initially
+            pauseBtn.disabled = true;
+            resetBtn.disabled = true;
+        });
+        
+        // Handle errors
+        window.addEventListener('error', (event) => {
+            showError('JavaScript Error: ' + event.message);
+        });
+        
+    </script>
+</body>
+</html>
